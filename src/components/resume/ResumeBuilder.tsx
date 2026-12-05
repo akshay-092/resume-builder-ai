@@ -54,7 +54,7 @@ export function ResumeBuilder() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-background font-sans antialiased">
+    <div className="relative h-screen flex-col overflow-hidden bg-background font-sans antialiased">
       {/* Ambient background */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="gradient-orb absolute -left-32 -top-40 h-96 w-96 bg-indigo-400/20" />
@@ -219,50 +219,61 @@ export function ResumeBuilder() {
       )}
 
       {/* Main Content */}
-      <main className="w-full flex-1">
-        <div className="mx-auto grid w-full max-w-[1800px] grid-cols-1 gap-4 px-2 py-4 sm:px-3 lg:grid-cols-12 lg:px-4">
-          {/* Left Panel - Questionnaire or Chat */}
-          <div
-            className={cn(
-              'min-h-[70vh] transition-all duration-300 lg:min-h-0 lg:h-[calc(100vh-11rem)]',
-              showPreview ? 'lg:col-span-5' : 'lg:col-span-12'
-            )}
-          >
-            {!isQuestionnaireComplete ? <Questionnaire /> : <ChatInterface />}
-          </div>
+      <main className="w-full flex-1 min-h-0 overflow-hidden">
+        {/* Desktop side-by-side layout */}
+        <div className="mx-auto grid w-full max-w-[1800px] min-h-0 h-full gap-3 px-2 py-2 sm:px-3 lg:px-4">
+          {!showPreview ? (
+            <div
+              className={cn(
+                'min-h-0 h-full overflow-y-auto transition-all duration-300',
+                'hidden lg:block lg:col-span-12'
+              )}
+            >
+              {!isQuestionnaireComplete ? <Questionnaire /> : <ChatInterface />}
+            </div>
+          ) : (
+            <>
+              <div
+                className={cn(
+                  'min-h-0 h-full overflow-y-auto transition-all duration-300',
+                  'hidden lg:block lg:col-span-5'
+                )}
+              >
+                {!isQuestionnaireComplete ? <Questionnaire /> : <ChatInterface />}
+              </div>
+              <div className="min-h-0 h-full overflow-y-auto transition-all duration-300 hidden lg:block lg:col-span-7">
+                <ResumePreview />
+              </div>
+            </>
+          )}
+        </div>
 
-          {/* Preview Panel - Right side on desktop */}
-          {showPreview && (
-            <div className="hidden min-h-0 transition-all duration-300 lg:col-span-7 lg:block lg:h-[calc(100vh-11rem)]">
+        {/* Mobile single view: questionnaire/chat or preview, toggled below */}
+        <div className="lg:hidden min-h-0 h-full flex flex-col gap-2 px-2 py-2">
+          <Button
+            variant="outline"
+            className="w-full justify-center gap-2 rounded-full"
+            onClick={() => setShowPreview(!showPreview)}
+          >
+            {showPreview ? (
+              <>
+                <FileText className="h-4 w-4" />
+                Edit Questionnaire
+              </>
+            ) : (
+              <>
+                <Download className="h-4 w-4" />
+                View Resume Preview
+              </>
+            )}
+          </Button>
+          {showPreview ? (
+            <div className="flex-1 min-h-0 overflow-y-auto">
               <ResumePreview />
             </div>
-          )}
-
-          {/* Mobile Preview Toggle */}
-          <div className="lg:hidden">
-            <Button
-              variant="outline"
-              className="w-full justify-center gap-2 rounded-full"
-              onClick={() => setShowPreview(!showPreview)}
-            >
-              {showPreview ? (
-                <>
-                  <FileText className="h-4 w-4" />
-                  Hide Preview
-                </>
-              ) : (
-                <>
-                  <Download className="h-4 w-4" />
-                  View Resume Preview
-                </>
-              )}
-            </Button>
-          </div>
-
-          {/* Mobile Preview */}
-          {showPreview && (
-            <div className="h-[85vh] min-h-0 lg:hidden">
-              <ResumePreview />
+          ) : (
+            <div className="flex-1 min-h-0 overflow-y-auto">
+              {!isQuestionnaireComplete ? <Questionnaire /> : <ChatInterface />}
             </div>
           )}
         </div>
