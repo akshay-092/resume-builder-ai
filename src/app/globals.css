@@ -109,23 +109,12 @@
     animation: orbFloat 18s ease-in-out infinite;
   }
 
-  .scene {
-    perspective: 1600px;
-  }
-
   .resume-page {
     background: #ffffff;
-    transform: rotateX(1.5deg) rotateY(-0.5deg);
-    transform-style: preserve-3d;
     box-shadow:
-      0 1px 2px rgba(15, 23, 42, 0.06),
-      0 18px 40px -12px rgba(15, 23, 42, 0.25),
-      0 40px 80px -24px rgba(79, 70, 229, 0.25);
-    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
-  }
-
-  .resume-page:hover {
-    transform: rotateX(0deg) rotateY(0deg) translateY(-2px);
+      0 1px 3px rgba(0, 0, 0, 0.08),
+      0 4px 12px rgba(0, 0, 0, 0.06),
+      0 12px 24px rgba(0, 0, 0, 0.04);
   }
 
   /* Solid color palette for the resume document. html2canvas cannot parse
@@ -156,32 +145,23 @@
   .chip-primary {
     background-color: var(--accent-soft, rgba(79, 70, 229, 0.1));
     color: var(--primary, #4f46e5);
-    border-color: var(--accent-border, rgba(79, 70, 229, 0.2));
+    border-color: transparent;
+    border-radius: 0;
   }
 
   .chip-primary-strong {
     background-color: var(--accent-soft-strong, rgba(79, 70, 229, 0.15));
     color: var(--primary, #4f46e5);
-    border-color: var(--accent-border, rgba(79, 70, 229, 0.2));
+    border-color: transparent;
+    border-radius: 0;
   }
 
   .surface-muted {
     background-color: rgba(241, 245, 249, 0.6);
-    border-color: rgba(226, 232, 240, 0.6);
+    border-color: transparent;
+    border-radius: 0;
   }
 
-  @media (max-width: 1024px) {
-    .resume-page {
-      transform: none;
-    }
-  }
-
-  @media print {
-    .resume-page {
-      transform: none;
-      box-shadow: none;
-    }
-  }
 }
 
 @keyframes animateIn {

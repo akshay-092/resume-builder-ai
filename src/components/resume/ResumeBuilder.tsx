@@ -54,15 +54,16 @@ export function ResumeBuilder() {
   };
 
   return (
-    <div className="relative h-screen flex-col overflow-hidden bg-background font-sans antialiased">
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-background font-sans antialiased">
       {/* Ambient background */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="gradient-orb absolute -left-32 -top-40 h-96 w-96 bg-indigo-400/20" />
         <div className="gradient-orb absolute -right-32 top-1/3 h-[28rem] w-[28rem] bg-fuchsia-400/15" />
         <div className="gradient-orb absolute -bottom-24 left-1/3 h-80 w-80 bg-sky-400/15" />
       </div>
+
       {/* Header */}
-      <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="z-40 w-full shrink-0 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4">
           <div className="flex h-16 items-center justify-between">
             {/* Logo/Title */}
@@ -82,43 +83,25 @@ export function ResumeBuilder() {
 
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-4">
-              {!isQuestionnaireComplete && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setViewMode('questionnaire')}
-                  className={cn(viewMode === 'questionnaire' && 'bg-accent text-accent-foreground')}
-                >
-                  <span className="gap-1 flex items-center">
-                    <FileText className="h-4 w-4" />
-                    Questionnaire
-                  </span>
-                </Button>
-              )}
-              {isQuestionnaireComplete && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setViewMode('chat')}
-                  className={cn(viewMode === 'chat' && 'bg-accent text-accent-foreground')}
-                >
-                  <span className="gap-1 flex items-center">
-                    <Bot className="h-4 w-4" />
-                    Chat with AI
-                  </span>
-                </Button>
-              )}
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setShowPreview(!showPreview)}
-                className={cn(showPreview && 'bg-accent text-accent-foreground')}
+                onClick={() => handleDownload()}
               >
                 <span className="gap-1 flex items-center">
-                  {showPreview ? <Download className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
-                  {showPreview ? 'Preview' : 'Edit'}
+                  <Download className="h-4 w-4" />
+                  Download PDF
                 </span>
               </Button>
+              <div className="flex items-center gap-2 px-3 py-1.5 border border-input rounded-md bg-transparent">
+                <span className="text-sm text-muted-foreground">Color</span>
+                <input
+                  type="color"
+                  value={resume.accentColor || '#4f46e5'}
+                  onChange={(e) => useResumeStore.getState().updateResume({ accentColor: e.target.value })}
+                  className="h-5 w-5 rounded-full border-0 bg-transparent p-0 cursor-pointer [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0"
+                />
+              </div>
               {hasContent && (
                 <Button variant="outline" size="sm" onClick={handleReset}>
                   <RefreshCw className="h-4 w-4 mr-1" />
@@ -182,145 +165,100 @@ export function ResumeBuilder() {
         </div>
       </header>
 
-      {/* Progress Indicator for Questionnaire */}
-      {!isQuestionnaireComplete && (
-        <div className="container mx-auto px-4 py-2">
-          <div className="flex items-center gap-2 px-2">
-            {SECTION_ORDER.map((section, idx) => {
-              const isCompleted = questionnaire.completedSections.includes(section);
-              const isCurrent = questionnaire.currentSectionIndex === idx;
-              return (
-                <div key={section} className="flex items-center gap-1">
-                  <div
-                    className={cn(
-                      'w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all',
-                      isCompleted
-                        ? 'bg-green-100 text-green-700 border border-green-200'
-                        : isCurrent
-                          ? 'bg-primary text-white border border-primary'
-                          : 'bg-muted text-muted-foreground border border-border'
-                    )}
-                  >
-                    {isCompleted ? <CheckCircle className="h-4 w-4" /> : idx + 1}
-                  </div>
-                  {idx < SECTION_ORDER.length - 1 && (
-                    <div
-                      className={cn(
-                        'h-1 flex-1',
-                        isCompleted ? 'bg-green-200' : 'bg-border'
-                      )}
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Main Content */}
-      <main className="w-full flex-1 min-h-0 overflow-hidden">
-        {/* Desktop side-by-side layout */}
-        <div className="mx-auto grid w-full max-w-[1800px] min-h-0 h-full gap-3 px-2 py-2 sm:px-3 lg:px-4">
-          {!showPreview ? (
-            <div
-              className={cn(
-                'min-h-0 h-full overflow-y-auto transition-all duration-300',
-                'hidden lg:block lg:col-span-12'
-              )}
-            >
+      <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        {/* Progress Indicator for Questionnaire - Removed */}
+
+        {/* Completion Banner (compact) */}
+        {isQuestionnaireComplete && hasContent && showPreview && (
+          <div className="shrink-0 px-2 pt-3 sm:px-3 lg:px-4">
+            <Card className="mx-auto max-w-[1800px] border-none bg-gradient-to-r from-primary to-primary/60 text-primary-foreground shadow-lg">
+              <CardContent className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle className="h-5 w-5 shrink-0" />
+                  <p className="text-sm font-medium">
+                    Resume created successfully — chat with AI to refine it, or download as PDF.
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="ghost" size="sm" className="bg-white/20 hover:bg-white/30 text-white" onClick={() => setViewMode('chat')}>
+                    <Bot className="h-4 w-4 mr-1" />
+                    Chat to Update
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="bg-white/20 hover:bg-white/30 text-white"
+                    onClick={handleDownload}
+                    disabled={isDownloading}
+                  >
+                    {isDownloading ? (
+                      <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Download className="mr-1 h-4 w-4" />
+                    )}
+                    {isDownloading ? 'Preparing…' : 'Download PDF'}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Content */}
+        <div className="mx-auto flex min-h-0 w-full max-w-[1800px] flex-1 px-2 py-3 sm:px-3 lg:px-4">
+          {/* Desktop side-by-side layout */}
+          <div
+            className={cn(
+              'hidden h-full min-h-0 w-full gap-6 lg:grid',
+              showPreview ? 'lg:grid-cols-2' : 'lg:grid-cols-1'
+            )}
+          >
+            <div className="h-full min-h-0 overflow-hidden">
               {!isQuestionnaireComplete ? <Questionnaire /> : <ChatInterface />}
             </div>
-          ) : (
-            <>
-              <div
-                className={cn(
-                  'min-h-0 h-full overflow-y-auto transition-all duration-300',
-                  'hidden lg:block lg:col-span-5'
-                )}
-              >
-                {!isQuestionnaireComplete ? <Questionnaire /> : <ChatInterface />}
-              </div>
-              <div className="min-h-0 h-full overflow-y-auto transition-all duration-300 hidden lg:block lg:col-span-7">
+            {showPreview && (
+              <div className="h-full min-h-0 overflow-hidden">
                 <ResumePreview />
               </div>
-            </>
-          )}
-        </div>
-
-        {/* Mobile single view: questionnaire/chat or preview, toggled below */}
-        <div className="lg:hidden min-h-0 h-full flex flex-col gap-2 px-2 py-2">
-          <Button
-            variant="outline"
-            className="w-full justify-center gap-2 rounded-full"
-            onClick={() => setShowPreview(!showPreview)}
-          >
-            {showPreview ? (
-              <>
-                <FileText className="h-4 w-4" />
-                Edit Questionnaire
-              </>
-            ) : (
-              <>
-                <Download className="h-4 w-4" />
-                View Resume Preview
-              </>
             )}
-          </Button>
-          {showPreview ? (
-            <div className="flex-1 min-h-0 overflow-y-auto">
-              <ResumePreview />
+          </div>
+
+          {/* Mobile single view: questionnaire/chat or preview, toggled below */}
+          <div className="flex h-full min-h-0 w-full flex-col gap-2 lg:hidden">
+            <Button
+              variant="outline"
+              className="w-full shrink-0 justify-center gap-2 rounded-full"
+              onClick={() => setShowPreview(!showPreview)}
+            >
+              {showPreview ? (
+                <>
+                  <FileText className="h-4 w-4" />
+                  Edit Questionnaire
+                </>
+              ) : (
+                <>
+                  <Download className="h-4 w-4" />
+                  View Resume Preview
+                </>
+              )}
+            </Button>
+            <div className="min-h-0 flex-1 overflow-hidden">
+              {showPreview ? (
+                <ResumePreview />
+              ) : !isQuestionnaireComplete ? (
+                <Questionnaire />
+              ) : (
+                <ChatInterface />
+              )}
             </div>
-          ) : (
-            <div className="flex-1 min-h-0 overflow-y-auto">
-              {!isQuestionnaireComplete ? <Questionnaire /> : <ChatInterface />}
-            </div>
-          )}
+          </div>
         </div>
       </main>
 
-      {/* Completion Banner */}
-      {isQuestionnaireComplete && hasContent && showPreview && (
-        <div className="container mx-auto px-4 py-4">
-          <Card className="bg-gradient-to-r from-primary to-primary/60 border-none text-primary-foreground shadow-xl">
-            <CardContent className="p-6 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <CheckCircle className="h-6 w-6" />
-                <div>
-                  <h3 className="font-semibold">Resume Created Successfully!</h3>
-                  <p className="text-sm opacity-90">
-                    Your resume has been built from the questionnaire. You can now chat with AI to make updates, or download it as PDF.
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="ghost" size="sm" className="bg-white/20 hover:bg-white/30 text-white" onClick={() => setViewMode('chat')}>
-                  <Bot className="h-4 w-4 mr-1" />
-                  Chat to Update
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="bg-white/20 hover:bg-white/30 text-white"
-                  onClick={handleDownload}
-                  disabled={isDownloading}
-                >
-                  {isDownloading ? (
-                    <Loader2 className="mr-1 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Download className="mr-1 h-4 w-4" />
-                  )}
-                  {isDownloading ? 'Preparing…' : 'Download PDF'}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
       {/* Footer */}
-      <footer className="border-t border-border bg-background/50 mt-auto">
-        <div className="mx-auto w-full max-w-[1800px] px-2 py-4 sm:px-3 lg:px-4">
+      <footer className="z-10 w-full shrink-0 border-t border-border bg-background/50">
+        <div className="mx-auto w-full max-w-[1800px] px-2 py-2.5 sm:px-3 lg:px-4">
           <p className="text-center text-sm text-muted-foreground">
             Built by{' '}
             <a

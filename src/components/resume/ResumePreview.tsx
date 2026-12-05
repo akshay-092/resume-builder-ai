@@ -1,13 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { Download, Mail, Phone, Link, Globe, MapPin, FileText } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Mail, Phone, Link, Globe, MapPin, FileText } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useResumeStore } from '@/lib/store';
 import { ResumeData } from '@/types/resume';
-import { cn, formatDate, getInitials } from '@/lib/utils';
+import { formatDate, getInitials } from '@/lib/utils';
 import { downloadResumePDF, registerPdfPrintElement } from '@/lib/pdf';
 
 const sectionOrder: (keyof ResumeData)[] = [
@@ -102,13 +100,8 @@ function renderPersonalInfo(data: ResumeData['personalInfo']) {
       <div className="flex flex-col lg:flex-row items-start lg:items-center gap-6 mb-6">
         <div className="flex-shrink-0">
           <div
-            className="h-20 w-20 rounded-2xl flex items-center justify-center text-3xl font-bold text-white"
-            style={{
-              backgroundColor: 'var(--primary)',
-              backgroundImage:
-                'linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(0,0,0,0.18) 100%)',
-              boxShadow: '0 10px 24px -6px rgba(15, 23, 42, 0.35)',
-            }}
+            className="h-20 w-20 flex items-center justify-center text-3xl font-bold text-white"
+            style={{ backgroundColor: 'var(--primary)' }}
           >
             {getInitials(data.fullName || 'User')}
           </div>
@@ -286,10 +279,10 @@ function renderSkills(skills: ResumeData['skills']) {
               {catSkills.map((skill) => (
                 <span
                   key={skill.id}
-                  className="chip-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-full border"
+                  className="chip-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium"
                 >
                   {skill.name}
-                  <span className="chip-primary-strong text-[10px] px-1.5 py-0.5 rounded-full border">
+                  <span className="chip-primary-strong text-[10px] px-1.5 py-0.5">
                     {proficiencyLabels[skill.proficiency as keyof typeof proficiencyLabels] || skill.proficiency}
                   </span>
                 </span>
@@ -324,7 +317,7 @@ function renderProjects(projects: ResumeData['projects']) {
                     {proj.technologies.map((tech, i) => (
                       <span
                         key={i}
-                        className="text-xs px-2 py-1 bg-muted rounded text-muted-foreground border border-border"
+                        className="text-xs px-2 py-1 bg-muted rounded text-muted-foreground"
                       >
                         {tech}
                       </span>
@@ -382,7 +375,7 @@ function renderCertifications(certifications: ResumeData['certifications']) {
       </h2>
       <div className="space-y-4">
         {certifications.map((cert) => (
-          <div key={cert.id} className="surface-muted p-4 rounded-xl border">
+          <div key={cert.id} className="surface-muted p-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <h3 className="font-bold text-foreground">{cert.name}</h3>
@@ -423,9 +416,9 @@ function renderLanguages(languages: ResumeData['languages']) {
       </h2>
       <div className="flex flex-wrap gap-4">
         {languages.map((lang) => (
-          <div key={lang.id} className="surface-muted flex items-center gap-2 px-4 py-2 rounded-xl border">
+          <div key={lang.id} className="surface-muted flex items-center gap-2 px-4 py-2">
             <span className="font-medium text-foreground">{lang.name}</span>
-            <span className="chip-primary text-xs px-2 py-0.5 rounded-full border">
+            <span className="chip-primary text-xs px-2 py-0.5">
               {languageProficiencyLabels[lang.proficiency as keyof typeof languageProficiencyLabels] || lang.proficiency}
             </span>
           </div>
@@ -447,7 +440,7 @@ function ResumeContent({ data }: { data: ResumeData }) {
   if (!hasContent) {
     return (
       <div className="flex flex-col items-center justify-center h-[500px] text-center text-muted-foreground">
-        <div className="h-24 w-24 rounded-full bg-primary/10 flex items-center justify-center mb-6">
+        <div className="h-24 w-24 bg-primary/10 flex items-center justify-center mb-6">
           <FileText className="h-10 w-10 text-primary" />
         </div>
         <h3 className="text-lg font-medium text-foreground mb-2">Your resume is empty</h3>
@@ -523,84 +516,29 @@ export function ResumePreview() {
   });
 
   return (
-    <Card className="h-full flex flex-col bg-background border-border shadow-sm">
-      <CardHeader className="flex-shrink-0 pb-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <CardTitle className="text-lg">Live Resume Preview</CardTitle>
-            <p className="text-sm text-muted-foreground mt-1">
-              Updates automatically as you build your resume
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleDownloadPDF}
-            disabled={!hasContent || isDownloading}
-            aria-label="Download resume PDF"
-            className="gap-1.5 rounded-full border-primary/30 text-primary hover:bg-primary/5 hover:text-primary"
-          >
-            <Download className={cn('h-4 w-4', isDownloading && 'animate-pulse')} />
-            <span>{isDownloading ? 'Preparing…' : 'Download PDF'}</span>
-          </Button>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Accent
-          </span>
-          {ACCENT_PRESETS.map((color) => (
-            <button
-              key={color}
-              type="button"
-              onClick={() => updateResume({ accentColor: color })}
-              aria-label={`Set accent color ${color}`}
-              aria-pressed={accentColor.toLowerCase() === color.toLowerCase()}
-              className={cn(
-                'h-6 w-6 rounded-full border transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                accentColor.toLowerCase() === color.toLowerCase()
-                  ? 'border-transparent ring-2 ring-primary ring-offset-2'
-                  : 'border-border'
-              )}
-              style={{ backgroundColor: color }}
-            />
-          ))}
-          <label className="ml-1 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-border px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
-            <input
-              type="color"
-              value={accentColor}
-              onChange={(event) => updateResume({ accentColor: event.target.value })}
-              aria-label="Pick a custom accent color"
-              className="h-4 w-4 cursor-pointer appearance-none rounded-full border-0 bg-transparent p-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0"
-            />
-            Custom
-          </label>
-        </div>
-      </CardHeader>
-      <CardContent className="relative flex-1 overflow-hidden p-0">
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-primary/10 to-transparent" />
-        <ScrollArea className="h-full">
-          <div className="scene px-3 py-6 sm:px-6">
-            <div className="mx-auto max-w-2xl">
-              {/* Printable resume page */}
-              <div
-                ref={pageRef}
-                className="resume-page relative rounded-2xl p-8 md:p-12 min-h-[800px] print:bg-white print:shadow-none print:border-none"
-                style={
-                  {
-                    '--primary': accentColor,
-                    '--ring': accentColor,
-                    '--accent-soft': hexToRgba(accentColor, 0.1),
-                    '--accent-soft-strong': hexToRgba(accentColor, 0.15),
-                    '--accent-border': hexToRgba(accentColor, 0.2),
-                  } as React.CSSProperties
-                }
-              >
-                <ResumeContent data={resume} />
-              </div>
+    <div className="h-full flex flex-col bg-slate-100/70 dark:bg-zinc-900/50 rounded-xl overflow-hidden border border-border/50">
+      <ScrollArea className="h-full">
+        <div className="p-4 sm:p-6 min-h-full flex justify-center items-start">
+          <div className="w-full max-w-2xl">
+            {/* Printable resume page */}
+            <div
+              ref={pageRef}
+              className="resume-page relative p-8 md:p-10 min-h-[800px] w-full"
+              style={
+                {
+                  '--primary': accentColor,
+                  '--ring': accentColor,
+                  '--accent-soft': hexToRgba(accentColor, 0.1),
+                  '--accent-soft-strong': hexToRgba(accentColor, 0.15),
+                  '--accent-border': hexToRgba(accentColor, 0.2),
+                } as React.CSSProperties
+              }
+            >
+              <ResumeContent data={resume} />
             </div>
           </div>
-        </ScrollArea>
-      </CardContent>
-    </Card>
+        </div>
+      </ScrollArea>
+    </div>
   );
 }
