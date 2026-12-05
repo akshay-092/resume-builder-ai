@@ -397,34 +397,7 @@ export function Questionnaire() {
 
       {/* Composer footer */}
       <div className="shrink-0 border-t border-border bg-background/90 p-3 shadow-[0_-4px_20px_-12px_rgba(0,0,0,0.15)] backdrop-blur-md sm:p-4">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            {!isMultiEntryFlow && questionnaire.currentQuestionIndex > 0 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={goToPreviousQuestion}
-                className="gap-1.5 text-muted-foreground hover:text-foreground"
-              >
-                <ArrowLeft className="h-4 w-4" /> Back
-              </Button>
-            )}
-            {!isMultiEntryFlow && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  if (window.confirm('Start over? All progress will be lost.')) {
-                    useResumeStore.getState().reset();
-                  }
-                }}
-                className="gap-1.5 text-xs text-muted-foreground hover:text-destructive"
-              >
-                <RefreshCw className="h-3.5 w-3.5" /> Start Over
-              </Button>
-            )}
-          </div>
-
+        <div className="mx-auto flex max-w-4xl items-center justify-end gap-3">
           {isMultiEntryFlow ? (
             <Button
               onClick={addMultiEntryItem}
