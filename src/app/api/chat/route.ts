@@ -23,6 +23,7 @@ export async function POST(request: NextRequest) {
       projects: [],
       certifications: [],
       languages: [],
+      accentColor: '#4f46e5',
     };
 
     const history: ChatMessage[] = chatHistory || [];

@@ -54,6 +54,8 @@ NVIDIA_API_KEY=your_api_key_here
 
 Get your free API key from [NVIDIA Build](https://build.nvidia.com/)
 
+> `.env.local` overrides `.env`. If you keep the key in `.env`, make sure `.env.local` does not contain an empty `NVIDIA_API_KEY=` line. Restart the dev server after changing environment variables.
+
 5. Run the development server:
 ```bash
 npm run dev
@@ -132,7 +134,7 @@ src/
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `NVIDIA_API_KEY` | Yes | Your NVIDIA API key from build.nvidia.com |
-| `NVIDIA_MODEL` | No | Model to use (default: nvidia/nemotron-3-ultra) |
+| `NVIDIA_MODEL` | No | Model to use (default: nvidia/nemotron-3-ultra-550b-a55b) |
 
 ## Contributing
 
