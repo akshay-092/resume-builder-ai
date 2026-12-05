@@ -220,7 +220,7 @@ export function ResumeBuilder() {
 
       {/* Main Content */}
       <main className="w-full flex-1">
-        <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-5 px-4 py-5 sm:px-6 lg:grid-cols-12">
+        <div className="mx-auto grid w-full max-w-[1800px] grid-cols-1 gap-4 px-2 py-4 sm:px-3 lg:grid-cols-12 lg:px-4">
           {/* Left Panel - Questionnaire or Chat */}
           <div
             className={cn(
@@ -309,13 +309,18 @@ export function ResumeBuilder() {
 
       {/* Footer */}
       <footer className="border-t border-border bg-background/50 mt-auto">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <p>Built with Next.js, Tailwind CSS, and AI</p>
-            <div className="flex items-center gap-4">
-              <span>{isQuestionnaireComplete ? 'Resume ready for editing' : 'Building your resume...'}</span>
-            </div>
-          </div>
+        <div className="mx-auto w-full max-w-[1800px] px-2 py-4 sm:px-3 lg:px-4">
+          <p className="text-center text-sm text-muted-foreground">
+            Built by{' '}
+            <a
+              href="https://github.com/akshay-092"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-foreground underline decoration-primary/40 underline-offset-4 transition-colors hover:text-primary"
+            >
+              Akshay Makwana
+            </a>
+          </p>
         </div>
       </footer>
     </div>

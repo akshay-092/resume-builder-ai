@@ -128,7 +128,10 @@ export const useResumeStore = create<ResumeState>()(
       }),
 
       buildResumeFromQuestionnaire: (sectionData) => {
-        const resume = { ...DEFAULT_RESUME };
+        const resume: ResumeData = {
+          ...DEFAULT_RESUME,
+          accentColor: get().resume.accentColor || DEFAULT_RESUME.accentColor,
+        };
 
         // Personal Info
         if (sectionData.personalInfo) {

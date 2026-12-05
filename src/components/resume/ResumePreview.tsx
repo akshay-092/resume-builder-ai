@@ -43,6 +43,37 @@ const languageProficiencyLabels = {
   basic: 'Basic',
 };
 
+const ACCENT_PRESETS = [
+  '#4f46e5',
+  '#2563eb',
+  '#0891b2',
+  '#059669',
+  '#ca8a04',
+  '#ea580c',
+  '#e11d48',
+  '#7c3aed',
+  '#334155',
+];
+
+function hexToRgba(hex: string, alpha: number): string {
+  const normalized = hex.replace('#', '');
+  const full =
+    normalized.length === 3
+      ? normalized
+          .split('')
+          .map((char) => char + char)
+          .join('')
+      : normalized;
+  const value = Number.parseInt(full, 16);
+  if (!Number.isFinite(value) || full.length !== 6) {
+    return `rgba(79, 70, 229, ${alpha})`;
+  }
+  const r = (value >> 16) & 255;
+  const g = (value >> 8) & 255;
+  const b = value & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 function toExternalHref(value: string): string {
   if (/^https?:\/\//i.test(value)) return value;
   if (value.startsWith('//')) return `https:${value}`;
@@ -73,8 +104,10 @@ function renderPersonalInfo(data: ResumeData['personalInfo']) {
           <div
             className="h-20 w-20 rounded-2xl flex items-center justify-center text-3xl font-bold text-white"
             style={{
-              backgroundImage: 'linear-gradient(135deg, #6366f1 0%, #4338ca 100%)',
-              boxShadow: '0 10px 24px -6px rgba(79, 70, 229, 0.4)',
+              backgroundColor: 'var(--primary)',
+              backgroundImage:
+                'linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(0,0,0,0.18) 100%)',
+              boxShadow: '0 10px 24px -6px rgba(15, 23, 42, 0.35)',
             }}
           >
             {getInitials(data.fullName || 'User')}
@@ -440,7 +473,8 @@ function ResumeContent({ data }: { data: ResumeData }) {
 }
 
 export function ResumePreview() {
-  const { resume } = useResumeStore();
+  const { resume, updateResume } = useResumeStore();
+  const accentColor = resume.accentColor || '#4f46e5';
 
   const pageRef = React.useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = React.useState(false);
@@ -490,37 +524,75 @@ export function ResumePreview() {
 
   return (
     <Card className="h-full flex flex-col bg-background border-border shadow-sm">
-      <CardHeader className="flex-shrink-0 pb-6">
-        <div className="flex items-center justify-between">
+      <CardHeader className="flex-shrink-0 pb-4">
+        <div className="flex items-start justify-between gap-3">
           <div>
             <CardTitle className="text-lg">Live Resume Preview</CardTitle>
             <p className="text-sm text-muted-foreground mt-1">
               Updates automatically as you build your resume
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleDownloadPDF}
-              disabled={!hasContent || isDownloading}
-              className="gap-1.5 rounded-full border-primary/30 text-primary hover:bg-primary/5 hover:text-primary"
-            >
-              <Download className={cn('h-4 w-4', isDownloading && 'animate-pulse')} />
-              <span>{isDownloading ? 'Preparing…' : 'Download PDF'}</span>
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleDownloadPDF}
+            disabled={!hasContent || isDownloading}
+            className="gap-1.5 rounded-full border-primary/30 text-primary hover:bg-primary/5 hover:text-primary"
+          >
+            <Download className={cn('h-4 w-4', isDownloading && 'animate-pulse')} />
+            <span>{isDownloading ? 'Preparing…' : 'Download PDF'}</span>
+          </Button>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Accent
+          </span>
+          {ACCENT_PRESETS.map((color) => (
+            <button
+              key={color}
+              type="button"
+              onClick={() => updateResume({ accentColor: color })}
+              aria-label={`Set accent color ${color}`}
+              aria-pressed={accentColor.toLowerCase() === color.toLowerCase()}
+              className={cn(
+                'h-6 w-6 rounded-full border transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                accentColor.toLowerCase() === color.toLowerCase()
+                  ? 'border-transparent ring-2 ring-primary ring-offset-2'
+                  : 'border-border'
+              )}
+              style={{ backgroundColor: color }}
+            />
+          ))}
+          <label className="ml-1 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-border px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
+            <input
+              type="color"
+              value={accentColor}
+              onChange={(event) => updateResume({ accentColor: event.target.value })}
+              aria-label="Pick a custom accent color"
+              className="h-4 w-4 cursor-pointer appearance-none rounded-full border-0 bg-transparent p-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0"
+            />
+            Custom
+          </label>
         </div>
       </CardHeader>
       <CardContent className="relative flex-1 overflow-hidden p-0">
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-primary/10 to-transparent" />
         <ScrollArea className="h-full">
-          <div className="scene px-4 py-8 sm:px-8">
+          <div className="scene px-3 py-6 sm:px-6">
             <div className="mx-auto max-w-2xl">
               {/* Printable resume page */}
               <div
                 ref={pageRef}
                 className="resume-page relative rounded-2xl p-8 md:p-12 min-h-[800px] print:bg-white print:shadow-none print:border-none"
+                style={
+                  {
+                    '--primary': accentColor,
+                    '--ring': accentColor,
+                    '--accent-soft': hexToRgba(accentColor, 0.1),
+                    '--accent-soft-strong': hexToRgba(accentColor, 0.15),
+                    '--accent-border': hexToRgba(accentColor, 0.2),
+                  } as React.CSSProperties
+                }
               >
                 <ResumeContent data={resume} />
               </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Send, Loader2, Bot, User, Copy, Check, FileText, RefreshCw, Bot as BotIcon } from 'lucide-react';
+import { Send, Loader2, User, Copy, FileText, Bot as BotIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -126,7 +126,11 @@ export function ChatInterface() {
       addChatMessage(aiMessage);
 
       if (data.updatedResume) {
-        useResumeStore.getState().setResume(data.updatedResume);
+        const store = useResumeStore.getState();
+        store.setResume({
+          ...data.updatedResume,
+          accentColor: data.updatedResume.accentColor || store.resume.accentColor,
+        });
       }
     } catch (error) {
       console.error('Chat error:', error);
@@ -185,7 +189,7 @@ export function ChatInterface() {
 
         {/* Chat Messages */}
         <ScrollArea className="flex-1 overflow-hidden">
-          <div className="p-4 space-y-4">
+          <div className="mx-auto w-full max-w-4xl space-y-4 px-3 py-4">
             {chatHistory.length === 0 && (
               <div className="flex flex-col items-center justify-center h-[300px] text-center text-muted-foreground">
                 <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
@@ -289,51 +293,53 @@ export function ChatInterface() {
         </ScrollArea>
 
         {/* Input Area */}
-        <div className="border-t border-border p-4 bg-card">
-          {showSuggestions && chatHistory.length > 0 && chatHistory.length < 8 && (
-            <div className="mb-3 flex flex-wrap gap-2">
-              {quickActions.map((action, index) => (
-                <Button
-                  key={index}
-                  variant="outline"
-                  size="sm"
-                  className="text-xs h-auto px-3 py-1.5 flex items-center gap-1.5"
-                  onClick={() => handleSendMessage(action.message)}
-                >
-                  <span className="text-lg">{action.icon}</span>
-                  {action.label}
-                </Button>
-              ))}
-            </div>
-          )}
+        <div className="border-t border-border bg-card p-3 sm:p-4">
+          <div className="mx-auto w-full max-w-4xl">
+            {showSuggestions && chatHistory.length > 0 && chatHistory.length < 8 && (
+              <div className="mb-3 flex flex-wrap gap-2">
+                {quickActions.map((action, index) => (
+                  <Button
+                    key={index}
+                    variant="outline"
+                    size="sm"
+                    className="text-xs h-auto px-3 py-1.5 flex items-center gap-1.5"
+                    onClick={() => handleSendMessage(action.message)}
+                  >
+                    <span className="text-lg">{action.icon}</span>
+                    {action.label}
+                  </Button>
+                ))}
+              </div>
+            )}
 
-          <div className="flex items-end gap-2">
-            <Textarea
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Type your message here... (Press Enter to send, Shift+Enter for new line)"
-              className="flex-1 min-h-[44px] max-h-[120px] resize-none"
-              disabled={isLoading}
-              rows={1}
-            />
-            <Button
-              onClick={() => handleSendMessage()}
-              disabled={!inputValue.trim() || isLoading}
-              size="lg"
-              className="h-11 shrink-0"
-            >
-              {isLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <Send className="h-5 w-5" />
-              )}
-            </Button>
+            <div className="flex items-end gap-2">
+              <Textarea
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Type your message here... (Press Enter to send, Shift+Enter for new line)"
+                className="flex-1 min-h-[44px] max-h-[120px] resize-none"
+                disabled={isLoading}
+                rows={1}
+              />
+              <Button
+                onClick={() => handleSendMessage()}
+                disabled={!inputValue.trim() || isLoading}
+                size="lg"
+                className="h-11 shrink-0"
+              >
+                {isLoading ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <Send className="h-5 w-5" />
+                )}
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground mt-2 text-center">
+              Press <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px]">Enter</kbd> to send,{' '}
+              <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px]">Shift+Enter</kbd> for new line
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mt-2 text-center">
-            Press <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px]">Enter</kbd> to send,{' '}
-            <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px]">Shift+Enter</kbd> for new line
-          </p>
         </div>
       </CardContent>
     </Card>

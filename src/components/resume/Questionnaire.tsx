@@ -304,7 +304,7 @@ export function Questionnaire() {
   return (
     <Card className="flex h-full min-h-0 flex-col overflow-hidden border-border bg-background shadow-sm">
       {/* Chat header */}
-      <div className="shrink-0 border-b border-border bg-card/70 px-5 py-4 backdrop-blur">
+      <div className="shrink-0 border-b border-border bg-card/70 px-4 py-4 backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-xl">
@@ -335,8 +335,8 @@ export function Questionnaire() {
       </div>
 
       {/* Conversation */}
-      <div ref={scrollRef} className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-5">
-        <div className="mx-auto max-w-2xl space-y-4">
+      <div ref={scrollRef} className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-5 sm:px-4">
+        <div className="mx-auto max-w-4xl space-y-4">
           {/* Section intro */}
           <div className="flex items-start gap-3 animate-chat-in">
             <AssistantAvatar />
@@ -396,8 +396,8 @@ export function Questionnaire() {
       </div>
 
       {/* Composer footer */}
-      <div className="shrink-0 border-t border-border bg-background/90 p-4 shadow-[0_-4px_20px_-12px_rgba(0,0,0,0.15)] backdrop-blur-md sm:p-5">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+      <div className="shrink-0 border-t border-border bg-background/90 p-3 shadow-[0_-4px_20px_-12px_rgba(0,0,0,0.15)] backdrop-blur-md sm:p-4">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             {!isMultiEntryFlow && questionnaire.currentQuestionIndex > 0 && (
               <Button

@@ -465,7 +465,7 @@ export const SECTION_ORDER: (keyof ResumeData)[] = [
   'languages',
 ];
 
-export const SECTION_LABELS: Record<keyof ResumeData, string> = {
+export const SECTION_LABELS: Record<string, string> = {
   personalInfo: 'Personal Information',
   summary: 'Professional Summary',
   experience: 'Work Experience',
@@ -476,7 +476,7 @@ export const SECTION_LABELS: Record<keyof ResumeData, string> = {
   languages: 'Languages',
 };
 
-export const SECTION_ICONS: Record<keyof ResumeData, string> = {
+export const SECTION_ICONS: Record<string, string> = {
   personalInfo: '👤',
   summary: '📝',
   experience: '💼',

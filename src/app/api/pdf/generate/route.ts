@@ -62,6 +62,7 @@ export async function POST(request: NextRequest) {
       projects: Array.isArray(resume?.projects) ? resume.projects : [],
       certifications: Array.isArray(resume?.certifications) ? resume.certifications : [],
       languages: Array.isArray(resume?.languages) ? resume.languages : [],
+      accentColor: typeof resume?.accentColor === 'string' ? resume.accentColor : '#4f46e5',
     };
 
     const pdfDoc = await PDFDocument.create();

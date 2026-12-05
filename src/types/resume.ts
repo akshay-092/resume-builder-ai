@@ -7,6 +7,7 @@ export interface ResumeData {
   projects: Project[];
   certifications: Certification[];
   languages: Language[];
+  accentColor: string;
 }
 
 export interface PersonalInfo {
@@ -124,4 +125,5 @@ export const DEFAULT_RESUME: ResumeData = {
   projects: [],
   certifications: [],
   languages: [],
+  accentColor: '#4f46e5',
 };

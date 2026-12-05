@@ -154,15 +154,15 @@
   }
 
   .chip-primary {
-    background-color: rgba(79, 70, 229, 0.1);
-    color: #4f46e5;
-    border-color: rgba(79, 70, 229, 0.2);
+    background-color: var(--accent-soft, rgba(79, 70, 229, 0.1));
+    color: var(--primary, #4f46e5);
+    border-color: var(--accent-border, rgba(79, 70, 229, 0.2));
   }
 
   .chip-primary-strong {
-    background-color: rgba(79, 70, 229, 0.15);
-    color: #4f46e5;
-    border-color: rgba(79, 70, 229, 0.2);
+    background-color: var(--accent-soft-strong, rgba(79, 70, 229, 0.15));
+    color: var(--primary, #4f46e5);
+    border-color: var(--accent-border, rgba(79, 70, 229, 0.2));
   }
 
   .surface-muted {
