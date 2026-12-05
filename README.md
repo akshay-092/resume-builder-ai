@@ -1,36 +1,153 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Resume Builder
+
+A modern, free, and privacy-focused resume builder powered by AI. Simply chat with the AI assistant to create your professional resume - no signup, no login, completely free.
+
+## Features
+
+- 🤖 **AI-Powered Chat Interface** - Build your resume through natural conversation
+- 📄 **Real-time Preview** - See your resume update instantly as you chat
+- 📥 **PDF Export** - Download your resume as a professional PDF
+- 🎨 **Beautiful UI** - Clean, modern design with dark mode support
+- 🔒 **Privacy First** - No data stored on servers, everything stays in your browser
+- 💰 **Completely Free** - No signup, no login, no hidden costs
+- 🚀 **Production Ready** - Deploy anywhere (Vercel, Netlify, Docker)
+
+## Tech Stack
+
+- **Framework**: Next.js 15 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS v4
+- **UI Components**: Radix UI + Custom Components
+- **State Management**: Zustand with persistence
+- **AI**: NVIDIA Nemotron 3 Ultra (free tier available)
+- **PDF Generation**: pdf-lib
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
+- Node.js 18+
+- npm or yarn
+
+### Installation
+
+1. Clone the repository:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <your-repo-url>
+cd resume-builder
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies:
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Set up environment variables:
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Add your NVIDIA API key to `.env.local`:
+```env
+NVIDIA_API_KEY=your_api_key_here
+```
 
-## Learn More
+Get your free API key from [NVIDIA Build](https://build.nvidia.com/)
 
-To learn more about Next.js, take a look at the following resources:
+5. Run the development server:
+```bash
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Usage
 
-## Deploy on Vercel
+1. **Start Chatting** - Type naturally about your background, experience, skills
+2. **Watch It Build** - Your resume updates in real-time on the right panel
+3. **Download PDF** - Click "Download PDF" when you're satisfied
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Example Conversation Starters
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- "My name is John Doe and I'm a Software Engineer"
+- "I have 5 years of experience in React and Node.js"
+- "I worked at Google as a Senior Developer from 2020-2023"
+- "I have a Master's degree in Computer Science from Stanford"
+- "My skills include TypeScript, Python, AWS, and Docker"
+
+## Deployment
+
+### Vercel (Recommended)
+
+1. Push your code to GitHub
+2. Import the repository in Vercel
+3. Add `NVIDIA_API_KEY` in Environment Variables
+4. Deploy!
+
+### Docker
+
+```bash
+docker build -t resume-builder .
+docker run -p 3000:3000 -e NVIDIA_API_KEY=your_key resume-builder
+```
+
+### Other Platforms
+
+The app works on any platform that supports Node.js:
+- Netlify
+- Railway
+- Render
+- AWS Amplify
+- Self-hosted VPS
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── api/
+│   │   ├── chat/route.ts          # Chat API endpoint
+│   │   └── pdf/generate/route.ts  # PDF generation endpoint
+│   ├── globals.css                # Global styles
+│   ├── layout.tsx                 # Root layout
+│   └── page.tsx                   # Main page
+├── components/
+│   ├── resume/
+│   │   ├── ChatInterface.tsx      # Chat UI component
+│   │   ├── ResumePreview.tsx      # Resume preview component
+│   │   └── ResumeBuilder.tsx      # Main builder component
+│   └── ui/                        # Reusable UI components
+├── hooks/
+│   └── use-toast.ts               # Toast notifications
+├── lib/
+│   ├── ai-service.ts              # AI integration
+│   ├── store.ts                   # Zustand store
+│   └── utils.ts                   # Utility functions
+└── types/
+    └── resume.ts                  # TypeScript types
+```
+
+## Environment Variables
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `NVIDIA_API_KEY` | Yes | Your NVIDIA API key from build.nvidia.com |
+| `NVIDIA_MODEL` | No | Model to use (default: nvidia/nemotron-3-ultra) |
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Submit a pull request
+
+## License
+
+MIT License - feel free to use this for personal or commercial projects.
+
+## Acknowledgments
+
+- [NVIDIA Nemotron](https://build.nvidia.com/) for the free AI model
+- [Radix UI](https://www.radix-ui.com/) for accessible components
+- [Tailwind CSS](https://tailwindcss.com/) for styling
+- [pdf-lib](https://pdf-lib.js.org/) for PDF generation
