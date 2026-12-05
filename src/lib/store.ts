@@ -289,6 +289,18 @@ export const useResumeStore = create<ResumeState>()(
         chatHistory: state.chatHistory,
         questionnaire: state.questionnaire,
       }),
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<ResumeState> | undefined;
+        const chatHistory = (persisted?.chatHistory ?? currentState.chatHistory).map((message) => ({
+          ...message,
+          timestamp: new Date(message.timestamp as unknown as string),
+        }));
+        return {
+          ...currentState,
+          ...persisted,
+          chatHistory,
+        } as ResumeState;
+      },
     }
   )
 );

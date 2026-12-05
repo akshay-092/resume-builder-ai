@@ -537,6 +537,7 @@ export function ResumePreview() {
             size="sm"
             onClick={handleDownloadPDF}
             disabled={!hasContent || isDownloading}
+            aria-label="Download resume PDF"
             className="gap-1.5 rounded-full border-primary/30 text-primary hover:bg-primary/5 hover:text-primary"
           >
             <Download className={cn('h-4 w-4', isDownloading && 'animate-pulse')} />

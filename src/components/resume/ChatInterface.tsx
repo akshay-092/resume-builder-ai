@@ -11,6 +11,12 @@ import { useResumeStore } from '@/lib/store';
 import { ChatMessage } from '@/types/resume';
 import { cn } from '@/lib/utils';
 
+function formatMessageTime(timestamp: Date | string): string {
+  const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
 export function ChatInterface() {
   const {
     chatHistory,
@@ -255,9 +261,7 @@ export function ChatInterface() {
                 >
                   <p className="whitespace-pre-wrap text-sm">{message.content}</p>
                   <div className="flex items-center gap-2 mt-1 opacity-60">
-                    <span className="text-xs">
-                      {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </span>
+                    <span className="text-xs">{formatMessageTime(message.timestamp)}</span>
                     {message.role === 'assistant' && (
                       <Button
                         variant="ghost"
