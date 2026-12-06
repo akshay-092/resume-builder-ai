@@ -82,15 +82,17 @@ function UserAvatar() {
 interface FieldInputProps {
   question: Question;
   value: string;
-  onChange: (value: string) => void;
+  onChange: (fieldId: string, value: string) => void;
 }
 
 function FieldInput({ question, value, onChange }: FieldInputProps) {
+  const handleChange = (val: string) => onChange(question.field, val);
+
   if (question.type === 'textarea') {
     return (
       <Textarea
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => handleChange(e.target.value)}
         placeholder={question.placeholder}
         rows={3}
         className="w-full min-h-[96px] resize-none rounded-xl border-border bg-background"
@@ -102,7 +104,7 @@ function FieldInput({ question, value, onChange }: FieldInputProps) {
     return (
       <select
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => handleChange(e.target.value)}
         className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
       >
         <option value="">Select an option</option>
@@ -124,7 +126,7 @@ function FieldInput({ question, value, onChange }: FieldInputProps) {
             name={question.id}
             value="true"
             checked={value === 'true'}
-            onChange={() => onChange('true')}
+            onChange={() => handleChange('true')}
             className="form-radio text-primary"
           />
           Yes
@@ -135,7 +137,7 @@ function FieldInput({ question, value, onChange }: FieldInputProps) {
             name={question.id}
             value="false"
             checked={value === 'false'}
-            onChange={() => onChange('false')}
+            onChange={() => handleChange('false')}
             className="form-radio text-muted-foreground"
           />
           No
@@ -148,7 +150,7 @@ function FieldInput({ question, value, onChange }: FieldInputProps) {
     <Input
       type={question.type}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e) => handleChange(e.target.value)}
       placeholder={question.placeholder}
       className="w-full rounded-xl"
     />
@@ -167,11 +169,17 @@ export function Questionnaire() {
     buildLiveResume,
   } = useResumeStore();
 
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const currentSection = SECTION_ORDER[questionnaire.currentSectionIndex];
   const sectionQuestions = currentSection ? getQuestionsForSection(currentSection) : [];
   const currentQuestion = sectionQuestions[questionnaire.currentQuestionIndex];
 
   const isMultiEntry = MULTI_ENTRY_SECTIONS.includes(currentSection);
+
   const multiEntryCount = questionnaire.multiEntryCounters[currentSection || ''] || 0;
   const multiEntryCurrent = questionnaire.multiEntryCurrent[currentSection || ''] || 0;
   const sectionData = (questionnaire.sectionData[currentSection || ''] || {}) as SectionStore;
@@ -196,6 +204,56 @@ export function Questionnaire() {
     isMultiEntryFlow,
   ]);
 
+  // Reset invalid state from persisted storage (e.g., indices out of bounds)
+  // Must be before any early returns to maintain hooks order
+  React.useEffect(() => {
+    if (
+      questionnaire.currentSectionIndex < 0 ||
+      questionnaire.currentSectionIndex >= SECTION_ORDER.length ||
+      questionnaire.currentQuestionIndex < 0
+    ) {
+      useResumeStore.getState().updateQuestionnaire({
+        currentSectionIndex: 0,
+        currentQuestionIndex: 0,
+        completedSections: [],
+        isCompleted: false,
+        sectionData: {},
+        multiEntryCounters: {},
+        multiEntryCurrent: {},
+        multiEntryFieldIndex: {},
+      });
+    }
+  }, [questionnaire.currentSectionIndex, questionnaire.currentQuestionIndex]);
+
+  if (!mounted) {
+    return (
+      <div className="flex h-full min-h-0 flex-col overflow-hidden border-border bg-background shadow-sm">
+        <div className="shrink-0 border-b border-border bg-card/70 px-4 py-4 backdrop-blur">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-xl">👤</div>
+              <div>
+                <h2 className="text-sm font-bold leading-tight text-foreground">Loading...</h2>
+                <p className="text-xs text-muted-foreground">Initializing questionnaire</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto px-3 py-5 sm:px-4 flex items-center justify-center">
+          <div className="h-8 w-8 animate-spin border-2 border-primary border-t-transparent rounded-full" />
+        </div>
+        <div className="shrink-0 border-t border-border bg-background/90 p-3 backdrop-blur-md sm:p-4">
+          <div className="mx-auto flex max-w-4xl items-center gap-3">
+            <div className="flex flex-1 items-center gap-2">
+              <div className="flex-1 h-11 bg-muted rounded-xl" />
+              <div className="h-11 w-11 bg-muted rounded-xl shrink-0" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Progress is based on completed sections plus partial progress in the current one.
   const sectionFraction = sectionQuestions.length
     ? (questionnaire.currentQuestionIndex + (isMultiEntryFlow ? 0 : 1)) / sectionQuestions.length
@@ -206,6 +264,43 @@ export function Questionnaire() {
       ((questionnaire.completedSections.length + sectionFraction) / SECTION_ORDER.length) * 100
     )
   );
+
+  const isQuestionnaireComplete = questionnaire.isCompleted;
+
+  // Never return null unless questionnaire is explicitly completed
+  if (isQuestionnaireComplete) {
+    return null;
+  }
+
+  // Fallback: if somehow currentSection or currentQuestion is invalid, show loading
+  if (!currentSection || !currentQuestion) {
+    return (
+      <div className="flex h-full min-h-0 flex-col overflow-hidden border-border bg-background shadow-sm">
+        <div className="shrink-0 border-b border-border bg-card/70 px-4 py-4 backdrop-blur">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-xl">👤</div>
+              <div>
+                <h2 className="text-sm font-bold leading-tight text-foreground">Loading...</h2>
+                <p className="text-xs text-muted-foreground">Initializing questionnaire</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto px-3 py-5 sm:px-4 flex items-center justify-center">
+          <div className="h-8 w-8 animate-spin border-2 border-primary border-t-transparent rounded-full" />
+        </div>
+        <div className="shrink-0 border-t border-border bg-background/90 p-3 backdrop-blur-md sm:p-4">
+          <div className="mx-auto flex max-w-4xl items-center gap-3">
+            <div className="flex flex-1 items-center gap-2">
+              <div className="flex-1 h-11 bg-muted rounded-xl" />
+              <div className="h-11 w-11 bg-muted rounded-xl shrink-0" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleInputChange = (fieldId: string, value: string) => {
     if (isMultiEntryFlow) {
@@ -219,6 +314,15 @@ export function Questionnaire() {
       setSectionData(currentSection || '', { ...sectionData, [fieldId]: value });
     }
     buildLiveResume();
+  };
+
+  const handleCountSelect = () => {
+    const val = getSectionValue(sectionData, currentQuestion?.field || '');
+    if (!val) return;
+    const count = parseInt(val, 10);
+    if (!Number.isFinite(count) || count < 1) return;
+    startMultiEntry(count);
+    updateQuestionnaire({ currentQuestionIndex: questionnaire.currentQuestionIndex + 1 });
   };
 
   const goToNextQuestion = () => {
@@ -286,11 +390,6 @@ export function Questionnaire() {
 
   const isLastQuestion = questionnaire.currentQuestionIndex >= sectionQuestions.length - 1;
   const isLastSection = questionnaire.currentSectionIndex >= SECTION_ORDER.length - 1;
-  const isQuestionnaireComplete = questionnaire.isCompleted;
-
-  if (isQuestionnaireComplete || !currentSection || !currentQuestion) {
-    return null;
-  }
 
   const answeredTranscript = sectionQuestions
     .slice(0, questionnaire.currentQuestionIndex)
@@ -321,16 +420,6 @@ export function Questionnaire() {
               </p>
             </div>
           </div>
-          <div className="text-right">
-            <div className="text-lg font-bold leading-none text-primary">{overallProgress}%</div>
-            <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">Complete</p>
-          </div>
-        </div>
-        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-primary to-primary/60 transition-all duration-500"
-            style={{ width: `${overallProgress}%` }}
-          />
         </div>
       </div>
 
@@ -353,223 +442,237 @@ export function Questionnaire() {
           {/* Previous answers in this section */}
           {answeredTranscript.map((q) => {
             const raw = getSectionValue(sectionData, q.field);
-            const answer = formatAnswer(q, raw);
             return (
-              <div key={q.id} className="space-y-3">
-                <div className="flex items-start gap-3 animate-chat-in">
-                  <AssistantAvatar />
-                  <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm text-foreground">
-                    {q.question}
-                  </div>
+              <div key={q.id} className="flex flex-row-reverse items-start gap-3 animate-chat-in">
+                <UserAvatar />
+                <div className="max-w-[85%] rounded-2xl rounded-tr-none bg-primary px-4 py-3 text-sm text-primary-foreground text-right">
+                  <p className="font-medium">{formatAnswer(q, raw)}</p>
+                  <p className="mt-0.5 text-xs opacity-70">{q.question}</p>
                 </div>
-                {answer && (
-                  <div className="flex flex-row-reverse items-start gap-3 animate-chat-in">
-                    <UserAvatar />
-                    <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-primary px-4 py-3 text-sm text-primary-foreground shadow-md shadow-primary/20">
-                      {answer}
-                    </div>
-                  </div>
-                )}
               </div>
             );
           })}
 
-          {isMultiEntryFlow ? (
-            <MultiEntryForm
-              sectionQuestions={sectionQuestions}
-              sectionData={sectionData}
-              multiEntryCurrent={multiEntryCurrent}
-              multiEntryCount={multiEntryCount}
-              onChange={handleInputChange}
-            />
-          ) : (
-            <ActiveQuestion
-              question={currentQuestion}
-              sectionData={sectionData}
-              isMultiEntry={isMultiEntry}
-              onSubmit={goToNextQuestion}
-              onChange={handleInputChange}
-              onStartMultiEntry={startMultiEntry}
-            />
+          {/* Multi-entry form (for experience, education, etc.) */}
+          {isMultiEntryFlow && multiEntryCount > 0 && (
+            <MultiEntryForm />
+          )}
+
+          {/* Current question (only when NOT in multi-entry flow) */}
+          {!isMultiEntryFlow && currentQuestion && currentQuestion.field !== 'count' && (
+            <div className="flex items-start gap-3 animate-chat-in">
+              <AssistantAvatar />
+              <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm text-foreground">
+                <p className="font-medium">{currentQuestion.question}</p>
+                {currentQuestion.example && (
+                  <p className="mt-1 text-xs text-muted-foreground italic">
+                    Example: {currentQuestion.example}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Count question display (for initial count selection) */}
+          {currentQuestion && currentQuestion.field === 'count' && !isMultiEntryFlow && (
+            <div className="flex items-start gap-3 animate-chat-in">
+              <AssistantAvatar />
+              <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm text-foreground">
+                <p className="font-medium">{currentQuestion.question}</p>
+                {currentQuestion.options && (
+                  <p className="mt-1 text-xs text-muted-foreground italic">
+                    Options: {currentQuestion.options.join(' • ')}
+                  </p>
+                )}
+              </div>
+            </div>
           )}
         </div>
       </div>
 
       {/* Composer footer */}
-      <div className="shrink-0 border-t border-border bg-background/90 p-3 shadow-[0_-4px_20px_-12px_rgba(0,0,0,0.15)] backdrop-blur-md sm:p-4">
-        <div className="mx-auto flex max-w-4xl items-center justify-end gap-3">
-          {isMultiEntryFlow ? (
-            <Button
-              onClick={addMultiEntryItem}
-              disabled={!canSaveEntry}
-              className="gap-2 rounded-full px-6 shadow-lg shadow-primary/25"
-            >
-              {multiEntryCurrent < multiEntryCount - 1 ? 'Save & Next' : 'Finish Section'}
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          ) : isLastQuestion ? (
-            <Button
-              onClick={isLastSection ? finishQuestionnaire : goToNextQuestion}
-              className="gap-2 rounded-full bg-gradient-to-r from-primary to-primary/60 px-6 shadow-lg shadow-primary/25 hover:from-primary hover:to-primary/80"
-            >
-              {isLastSection ? 'Finish & Build Resume' : 'Next Section'}
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          ) : (
-            <Button
-              onClick={goToNextQuestion}
-              disabled={
-                (currentQuestion.required &&
-                  !getSectionValue(sectionData, currentQuestion.field)) ||
-                (currentQuestion.type === 'number' &&
-                  !!currentQuestion.options &&
-                  isMultiEntry &&
-                  !getSectionValue(sectionData, currentQuestion.field))
-              }
-              className="gap-2 rounded-full bg-gradient-to-r from-primary to-primary/60 px-6 shadow-lg shadow-primary/25 hover:from-primary hover:to-primary/80 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Send <Send className="h-4 w-4" />
-            </Button>
+      <div className="shrink-0 border-t border-border bg-background/90 p-3 sm:p-4 backdrop-blur-md">
+        <div className="mx-auto w-full max-w-4xl">
+          {/* Multi-entry form footer */}
+          {isMultiEntryFlow && currentQuestion && currentQuestion.field === 'count' && multiEntryCount > 0 && (
+            <div className="flex items-end gap-2">
+              <Button
+                onClick={addMultiEntryItem}
+                disabled={!canSaveEntry}
+                size="lg"
+                className="flex-1 h-11 rounded-xl bg-primary shadow-lg shadow-primary/20"
+              >
+                {multiEntryCurrent + 1 === multiEntryCount
+                  ? isLastSection
+                    ? 'Finish'
+                    : 'Next Section'
+                  : `Save Entry ${multiEntryCurrent + 1}`}
+              </Button>
+            </div>
           )}
+
+          {/* Normal question footer */}
+          {currentQuestion && currentQuestion.field !== 'count' && (
+            <div className="flex items-end gap-2">
+              <FieldInput
+                question={currentQuestion}
+                value={getSectionValue(sectionData, currentQuestion.field, isMultiEntryFlow ? multiEntryCurrent : undefined)}
+                onChange={handleInputChange}
+              />
+              <Button
+                onClick={goToNextQuestion}
+                disabled={
+                  currentQuestion.required && !getSectionValue(sectionData, currentQuestion.field, isMultiEntryFlow ? multiEntryCurrent : undefined)
+                }
+                size="lg"
+                className="h-11 shrink-0 rounded-xl bg-primary shadow-lg shadow-primary/20"
+              >
+                {isMultiEntryFlow
+                  ? multiEntryCurrent + 1 === multiEntryCount
+                    ? isLastSection
+                      ? 'Finish'
+                      : 'Next Section'
+                    : `Save Entry ${multiEntryCurrent + 1}`
+                  : isLastQuestion && isLastSection
+                    ? 'Finish'
+                    : 'Next'}
+                <ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </div>
+          )}
+
+          {/* Count question input for initial selection */}
+          {currentQuestion && currentQuestion.field === 'count' && !isMultiEntryFlow && (
+            <div className="flex flex-col gap-3 w-full">
+              {currentQuestion.options && (
+                <div className="flex flex-wrap gap-2">
+                  {currentQuestion.options.map((opt) => {
+                    const numVal = opt.replace(/\+$/, '');
+                    return (
+                      <Button
+                        key={opt}
+                        type="button"
+                        variant="outline"
+                        className="rounded-xl px-4 py-2 text-sm font-medium hover:bg-primary hover:text-primary-foreground"
+                        onClick={() => {
+                          const count = parseInt(numVal, 10);
+                          if (Number.isFinite(count) && count > 0) {
+                            setSectionData(currentSection || '', { ...sectionData, count: String(count) });
+                            startMultiEntry(count);
+                            updateQuestionnaire({ currentQuestionIndex: questionnaire.currentQuestionIndex + 1 });
+                          }
+                        }}
+                      >
+                        {opt}
+                      </Button>
+                    );
+                  })}
+                </div>
+              )}
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  min="1"
+                  placeholder="Or enter number (e.g. 1, 2, 3)"
+                  value={getSectionValue(sectionData, 'count')}
+                  onChange={(e) => {
+                    setSectionData(currentSection || '', { ...sectionData, count: e.target.value });
+                    buildLiveResume();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      const val = getSectionValue(sectionData, 'count');
+                      const count = parseInt(val, 10);
+                      if (Number.isFinite(count) && count > 0) {
+                        startMultiEntry(count);
+                        updateQuestionnaire({ currentQuestionIndex: questionnaire.currentQuestionIndex + 1 });
+                      }
+                    }
+                  }}
+                  className="rounded-xl flex-1"
+                />
+                <Button
+                  type="button"
+                  onClick={() => {
+                    const val = getSectionValue(sectionData, 'count');
+                    const count = parseInt(val, 10);
+                    if (Number.isFinite(count) && count > 0) {
+                      startMultiEntry(count);
+                      updateQuestionnaire({ currentQuestionIndex: questionnaire.currentQuestionIndex + 1 });
+                    }
+                  }}
+                  disabled={
+                    !getSectionValue(sectionData, 'count') ||
+                    parseInt(getSectionValue(sectionData, 'count'), 10) < 1 ||
+                    isNaN(parseInt(getSectionValue(sectionData, 'count'), 10))
+                  }
+                  size="lg"
+                  className="h-11 shrink-0 rounded-xl bg-primary shadow-lg shadow-primary/20"
+                >
+                  Start
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Progress bar */}
+          <div className="mt-3 h-1 bg-muted rounded-full overflow-hidden">
+            <div
+              className="h-full bg-primary transition-all duration-300 ease-out"
+              style={{ width: `${overallProgress}%` }}
+            />
+          </div>
         </div>
       </div>
     </Card>
   );
 }
 
-interface ActiveQuestionProps {
-  question: Question;
-  sectionData: SectionStore;
-  isMultiEntry: boolean;
-  onSubmit: () => void;
-  onChange: (fieldId: string, value: string) => void;
-  onStartMultiEntry: (count: number) => void;
-}
+// MultiEntryForm renders the entry detail fields for experience/education/etc.
+function MultiEntryForm() {
+  const {
+    questionnaire,
+    setSectionData,
+    updateQuestionnaire,
+    buildLiveResume,
+  } = useResumeStore();
 
-function ActiveQuestion({
-  question,
-  sectionData,
-  isMultiEntry,
-  onSubmit,
-  onChange,
-  onStartMultiEntry,
-}: ActiveQuestionProps) {
-  const value = getSectionValue(sectionData, question.field);
-  const isCountQuestion = question.type === 'number' && question.options && isMultiEntry;
+  const currentSection = SECTION_ORDER[questionnaire.currentSectionIndex];
+  const sectionQuestions = currentSection ? getQuestionsForSection(currentSection) : [];
+  const currentQuestion = sectionQuestions[questionnaire.currentQuestionIndex];
+
+  const multiEntryCount = questionnaire.multiEntryCounters[currentSection || ''] || 0;
+  const multiEntryCurrent = questionnaire.multiEntryCurrent[currentSection || ''] || 0;
+  const sectionData = (questionnaire.sectionData[currentSection || ''] || {}) as SectionStore;
+
+  const entryFields = sectionQuestions.filter((q) => q.field !== 'count');
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-start gap-3 animate-chat-in">
-        <AssistantAvatar />
-        <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-muted px-4 py-3 text-sm text-foreground">
-          <p className="font-medium leading-relaxed">
-            {question.question}
-            {question.required && <span className="ml-1 text-destructive">*</span>}
-          </p>
-          {question.example && (
-            <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
-              <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-primary" />
-              <span>Example: {question.example}</span>
-            </p>
-          )}
-        </div>
+    <div className="space-y-4 px-3 sm:px-4 animate-chat-in">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+        <span className="font-medium">Entry {multiEntryCurrent + 1} of {multiEntryCount}</span>
+        <span className="flex-1 h-[1px] bg-border" />
       </div>
-
-      <div
-        className="ml-12 animate-fade-in"
-        onKeyDown={(e) => {
-          if (
-            e.key === 'Enter' &&
-            !e.shiftKey &&
-            question.type !== 'textarea' &&
-            !isCountQuestion
-          ) {
-            e.preventDefault();
-            onSubmit();
-          }
-        }}
-      >
-        <div className="rounded-2xl border border-border bg-card p-2 shadow-sm transition-shadow focus-within:border-primary/40 focus-within:shadow-md">
-          {isCountQuestion ? (
-            <div className="flex flex-wrap gap-2 p-2">
-              {question.options!.map((opt) => (
-                <Button
-                  key={opt}
-                  variant={value === opt ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => {
-                    onChange(question.field, opt);
-                    onStartMultiEntry(parseInt(opt));
-                  }}
-                  className={cn(
-                    'gap-2 rounded-full whitespace-nowrap',
-                    value === opt && 'shadow-md shadow-primary/25'
-                  )}
-                >
-                  {opt} {parseInt(opt) > 1 ? 'entries' : 'entry'}
-                </Button>
-              ))}
-            </div>
-          ) : (
-            <div className="p-1">
-              <FieldInput question={question} value={value} onChange={(v) => onChange(question.field, v)} />
-            </div>
-          )}
+      {entryFields.map((q) => (
+        <div key={q.id} className="space-y-1">
+          <label className="text-sm font-medium text-foreground block">
+            {q.question}
+          </label>
+          <FieldInput
+            question={q}
+            value={getSectionValue(sectionData, q.field, multiEntryCurrent)}
+            onChange={(fieldId, val) => {
+              const entryKey = `entry_${multiEntryCurrent}`;
+              const existing = sectionData[entryKey];
+              const entryData: EntryData =
+                existing && typeof existing === 'object' ? { ...existing } : {};
+              entryData[fieldId] = val;
+              setSectionData(currentSection || '', { ...sectionData, [entryKey]: entryData });
+              buildLiveResume();
+            }}
+          />
         </div>
-      </div>
-    </div>
-  );
-}
-
-interface MultiEntryFormProps {
-  sectionQuestions: Question[];
-  sectionData: SectionStore;
-  multiEntryCurrent: number;
-  multiEntryCount: number;
-  onChange: (fieldId: string, value: string) => void;
-}
-
-function MultiEntryForm({
-  sectionQuestions,
-  sectionData,
-  multiEntryCurrent,
-  multiEntryCount,
-  onChange,
-}: MultiEntryFormProps) {
-  return (
-    <div className="ml-12 animate-fade-in">
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
-          <p className="text-sm font-semibold text-foreground">Entry details</p>
-          <div className="flex gap-1">
-            {Array.from({ length: multiEntryCount }).map((_, i) => (
-              <span
-                key={i}
-                className={cn(
-                  'h-1.5 rounded-full transition-all',
-                  i === multiEntryCurrent ? 'w-5 bg-primary' : 'w-1.5 bg-border',
-                  i < multiEntryCurrent && 'bg-primary/40'
-                )}
-              />
-            ))}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {sectionQuestions.map((q) => {
-            if (q.field === 'count') return null;
-            const val = getSectionValue(sectionData, q.field, multiEntryCurrent);
-            return (
-              <div key={q.id} className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-foreground">
-                  {q.question.replace(/\?$/, '')}
-                  {q.required && <span className="ml-1 text-destructive">*</span>}
-                </label>
-                <FieldInput question={q} value={val} onChange={(v) => onChange(q.field, v)} />
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      ))}
     </div>
   );
 }
